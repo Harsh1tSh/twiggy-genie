@@ -72,3 +72,18 @@ pushing the total over budget" is a real, tested case. Constant lives in `RULES`
 gitleaks 8.30.1 (official release, SHA-256 verified against the published checksums) lives in
 `tools/bin/` (gitignored) and runs as a local pre-commit hook; CI runs the gitleaks action.
 Full-history scan before the first push: 6 commits, no leaks.
+
+## 2026-12-21: Session constraints are saved before the dish is checked
+`add_to_cart` writes `constraints` in their own statement before the item transaction. If the user
+says "no peanuts" and the model tries a peanut dish in the same call, the add is rejected **and**
+the constraint still persists for later calls (tested).
+
+## 2026-12-21: One user token type for REST and MCP
+Opaque bearer tokens (`tws_…` session, `twe_…` eval), 256-bit random, SHA-256 hash stored,
+30-day expiry. The web app sends them in the Authorization header (no cookies), so third-party
+cookie blocking and incognito windows cannot break it.
+
+## 2026-12-21: Stateless MCP with JSON responses
+A fresh `McpServer` and `WebStandardStreamableHTTPServerTransport` per POST, no session ids,
+`enableJsonResponse`. Nothing is shared between requests or users and Render restarts lose
+nothing. GET/DELETE on `/mcp` return 405 (no server-initiated streams are needed).

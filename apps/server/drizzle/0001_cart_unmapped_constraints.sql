@@ -1,0 +1,1 @@
+ALTER TABLE "carts" ADD COLUMN "constraint_unmapped" text[] DEFAULT '{}'::text[] NOT NULL;

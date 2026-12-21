@@ -16,3 +16,13 @@ Honest, dated log of where AI tools were used in this project.
   `[]` vs missing allergens, fish inference, typed errors vs SDK input validation).
 - User decisions: approved creating the public repo and downloading gitleaks; kept the brief
   file out of the repo.
+- **Claude Code**: built the Commerce API (auth, eval token, search/menu, cart, preview, orders,
+  timestamp-derived simulator, SSE), the stateless MCP server with the 8 tools, and a 48-test
+  adversarial trap suite driven through `/mcp` with no LLM.
+  - **Bug it introduced and caught**: the first trap-suite run hung. A cart transaction called
+    the catalog cache, which queried through the root connection; PGlite has a single connection
+    held by the transaction, so it deadlocked. Fixed by loading what the transaction needs before
+    it starts and passing it in. On Neon's pool it would not have hung, but it was still a query
+    escaping the transaction.
+  - Three trap tests first failed on wrong test-data assumptions (e.g. no open Bengaluru
+    restaurant sells Egg Biryani); the tests were fixed, the product code was not changed for them.

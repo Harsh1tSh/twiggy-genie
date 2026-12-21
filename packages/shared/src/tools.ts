@@ -130,7 +130,7 @@ export const CartSchema = z.object({
 export type CartOut = z.infer<typeof CartSchema>;
 
 export const WarningSchema = z.object({
-  code: z.enum(["OVER_BUDGET", "HIGH_VALUE", "ETA_EXCEEDED", "SPICE_MISMATCH", "RESTAURANT_CLOSING", "KEYWORD_ALLERGEN"]),
+  code: z.enum(["OVER_BUDGET", "HIGH_VALUE", "ETA_EXCEEDED", "SPICE_MISMATCH", "UNSAFE_ITEM", "CONSTRAINT_NOTE"]),
   message: z.string(),
 });
 

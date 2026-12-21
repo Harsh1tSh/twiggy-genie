@@ -116,6 +116,8 @@ export const carts = pgTable("carts", {
   restaurantId: text("restaurant_id").references(() => restaurants.id),
   constraintDiet: text("constraint_diet"),
   constraintAllergens: text("constraint_allergens").array().notNull().default(sql`'{}'::text[]`),
+  /** Allergen words said in chat that we cannot map: fail closed while non-empty. */
+  constraintUnmapped: text("constraint_unmapped").array().notNull().default(sql`'{}'::text[]`),
   budgetInr: integer("budget_inr"),
   maxEtaMinutes: integer("max_eta_minutes"),
   spiceMax: integer("spice_max"),
