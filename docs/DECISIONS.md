@@ -52,3 +52,23 @@ test configs. The "closes between add and place" trap is tested by flipping `is_
 ## 2026-12-21: Jain rule
 Jain = `veg_type = veg` AND `jain_friendly = true` AND the name hits no deny keyword (onion,
 garlic, potato, aloo, …). The flag alone is the dataset's claim; the keyword list is a safety net.
+
+## 2026-12-21: MCP input schemas declare types, the service enforces ranges
+The MCP SDK answers an input-schema failure with an untyped text error. So `quantity` is declared
+as a number (range in the description) and the service returns a typed `INVALID_QUANTITY` with a
+hint for 0, negatives, fractions, NaN or > 20. Same for `confirmation_id`, which is optional in
+the schema so that a missing id yields the typed `CONFIRMATION_REQUIRED` error.
+
+## 2026-12-21: What name inference changes in the real data
+Run over all 3,000 dishes, name keywords add exactly two tags beyond the dataset: `Bhel Puri`
+gains `gluten` (the puri is wheat) and `Fish Fry` gains `fish`. No diet or Jain flag changes.
+Both are the fail-closed direction (blocks more, never less) and are covered by tests.
+
+## 2026-12-21: Delivery fee is a flat ₹30
+`total = subtotal + ₹30`. The budget and the ₹2,000 high-value check use the **total**, so "fees
+pushing the total over budget" is a real, tested case. Constant lives in `RULES` (config.ts).
+
+## 2026-12-21: Secret scanning
+gitleaks 8.30.1 (official release, SHA-256 verified against the published checksums) lives in
+`tools/bin/` (gitignored) and runs as a local pre-commit hook; CI runs the gitleaks action.
+Full-history scan before the first push: 6 commits, no leaks.
