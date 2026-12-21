@@ -1,0 +1,32 @@
+# deps / build
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# env and secrets (keep .env.example only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# local databases
+*.db
+*.sqlite
+.pglite/
+pgdata/
+
+# raw dataset download (untrusted; normalized copy lives in data/processed)
+data/raw/
+
+# tooling
+tools/bin/
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db
