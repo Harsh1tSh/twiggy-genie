@@ -30,3 +30,6 @@ playwright-report/
 test-results/
 .DS_Store
 Thumbs.db
+
+# user brief, kept local
+twiggy-genie-claude-code-prompt.md
