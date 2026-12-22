@@ -1,0 +1,32 @@
+# Render Blueprint: the Twiggy API (Commerce REST + /mcp + Genie agent) on the free plan.
+services:
+  - type: web
+    name: twiggy-api
+    runtime: node
+    plan: free
+    region: singapore # closest free region to Indian users; put the Neon DB in Singapore too
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @twiggy/server build
+    startCommand: node apps/server/dist/index.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # set in the dashboard: Neon pooled connection string
+      - key: WEB_ORIGINS
+        sync: false # exact Vercel production origin, e.g. https://twiggy-genie.vercel.app
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SIM_SPEED
+        value: "30"
+      - key: ENFORCE_OPEN_HOURS
+        value: "false"
+      - key: LOG_LEVEL
+        value: info

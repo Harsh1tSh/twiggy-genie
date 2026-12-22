@@ -7,6 +7,7 @@
  * errors (e.g. INVALID_QUANTITY with a hint). Ranges are still stated in each description.
  */
 import { z } from "zod";
+import { ErrorBodySchema } from "./errors";
 import { ALLERGENS, DIETS, VEG_TYPES } from "./vocab";
 
 export const TOOL_NAMES = [
@@ -302,3 +303,30 @@ export const PlaceOrderOutput = z.object({
 });
 
 export const OrderOutput = z.object({ order: OrderSchema });
+
+/* ------------------------------------------------------------------ advertised output schemas */
+
+/**
+ * What tools/list advertises. MCP clients (including the official SDK client) validate
+ * structuredContent against outputSchema even on isError results, and our errors are
+ * `{ error: {...} }`. So the advertised schema is the success schema with top-level fields
+ * optional plus an optional `error`. Nested objects keep their required fields. The server
+ * still validates every success result against the strict schema before sending it.
+ */
+function advertised<T extends z.ZodRawShape>(strict: z.ZodObject<T>) {
+  return strict
+    .partial()
+    .extend({ error: ErrorBodySchema.optional().describe("Present only when isError is true.") })
+    .describe("On success: the documented fields. On failure (isError): only `error`.");
+}
+
+export const TOOL_OUTPUTS = {
+  search_restaurants: { strict: SearchRestaurantsOutput, advertised: advertised(SearchRestaurantsOutput) },
+  get_menu: { strict: GetMenuOutput, advertised: advertised(GetMenuOutput) },
+  add_to_cart: { strict: AddToCartOutput, advertised: advertised(AddToCartOutput) },
+  view_cart: { strict: CartOutput, advertised: advertised(CartOutput) },
+  preview_order: { strict: PreviewOrderOutput, advertised: advertised(PreviewOrderOutput) },
+  place_order: { strict: PlaceOrderOutput, advertised: advertised(PlaceOrderOutput) },
+  track_order: { strict: OrderOutput, advertised: advertised(OrderOutput) },
+  cancel_order: { strict: OrderOutput, advertised: advertised(OrderOutput) },
+} as const satisfies Record<ToolName, unknown>;

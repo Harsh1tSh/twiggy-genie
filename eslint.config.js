@@ -20,6 +20,6 @@ export default defineConfig([
   {
     // CLIs and scripts print to the console on purpose.
     files: ["**/*-cli.ts", "**/scripts/**", "evals/**"],
-    rules: { "no-console": "off" },
+    rules: { "no-console": "off", "@typescript-eslint/no-explicit-any": "off" },
   },
 ]);
