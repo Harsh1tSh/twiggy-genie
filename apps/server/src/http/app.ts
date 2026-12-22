@@ -105,8 +105,8 @@ export function createApp(s: Services, extras: AppExtras = {}) {
     return c.json(await login(s, await body(c)));
   });
   app.post("/api/auth/logout", async (c) => {
-    await auth(c);
-    await logout(s, c.req.header("Authorization") ?? "");
+    const user = await auth(c);
+    await logout(s, user, c.req.header("Authorization") ?? "");
     return c.json({ ok: true });
   });
   app.get("/api/me", async (c) => c.json({ profile: toProfile(await auth(c)) }));

@@ -126,9 +126,12 @@ export async function login(s: Services, body: unknown) {
 let dummy: Promise<string> | null = null;
 const dummyHash = () => (dummy ??= hashPassword("timing-equalizer-not-a-real-password"));
 
-export async function logout(s: Services, bearer: string) {
+export async function logout(s: Services, user: UserRow, bearer: string) {
   const token = bearer.replace(/^Bearer\s+/i, "").trim();
-  await s.db.update(apiTokens).set({ revokedAt: s.clock.now() }).where(eq(apiTokens.tokenHash, sha256(token)));
+  await s.db
+    .update(apiTokens)
+    .set({ revokedAt: s.clock.now() })
+    .where(and(eq(apiTokens.userId, user.id), eq(apiTokens.tokenHash, sha256(token))));
 }
 
 export async function updateProfile(s: Services, user: UserRow, body: unknown) {

@@ -1,5 +1,5 @@
 import type { OrderOut, PlaceOrderInput, PlaceOrderOutput, PreviewOrderOutput } from "@twiggy/shared";
-import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { RULES } from "../config";
 import type { DbOrTx } from "../db/client";
@@ -162,6 +162,7 @@ export async function placeOrder(s: Services, user: UserRow, input: PlaceIn): Pr
       simStartPrepSeconds: s.env.SIM_START_PREP_SECONDS,
       placedAt: now,
     });
+    // scope-ok: child rows of the order created in this transaction for this user
     await tx.insert(orderItems).values(
       snap.lines.map((l) => ({
         orderId,
@@ -174,13 +175,14 @@ export async function placeOrder(s: Services, user: UserRow, input: PlaceIn): Pr
         allergens: l.allergens,
       })),
     );
+    // scope-ok: event row of the order created in this transaction for this user
     await tx.insert(orderEvents).values({ orderId, status: "PLACED", at: now }).onConflictDoNothing();
     await tx.delete(cartItems).where(eq(cartItems.userId, user.id));
     await tx.delete(carts).where(eq(carts.userId, user.id));
     return orderId;
   });
 
-  const finalId = placed ?? (await s.db.select({ o: orderPreviews.orderId }).from(orderPreviews).where(eq(orderPreviews.id, cid)))[0]?.o;
+  const finalId = placed ?? (await s.db.select({ o: orderPreviews.orderId }).from(orderPreviews).where(and(eq(orderPreviews.id, cid), eq(orderPreviews.userId, user.id))))[0]?.o;
   const row = finalId ? await getOrderRow(s.db, user.id, finalId) : null;
   if (!row) throw new AppError("INTERNAL", "Order placement failed.", "Try preview_order again.");
   return { order: await orderView(s, row), idempotent_replay: placed === null };
@@ -197,6 +199,7 @@ const notFound = (id: string) =>
 
 export async function orderView(s: Services, o: OrderRow): Promise<OrderOut> {
   const now = s.clock.now();
+  // scope-ok: `o` was loaded with a user scope by every caller
   const items = await s.db.select().from(orderItems).where(eq(orderItems.orderId, o.id)).orderBy(orderItems.dishId);
   const status = statusAt(o, now);
   await settleOrder(s, o, status);
@@ -231,6 +234,7 @@ export async function orderView(s: Services, o: OrderRow): Promise<OrderOut> {
 export async function settleOrder(s: Services, o: OrderRow, status = statusAt(o, s.clock.now())) {
   const tl = timeline(o, s.clock.now()).filter((e) => e.reached);
   if (tl.length)
+    // scope-ok: events of an order already loaded with a user scope (or by the system tick)
     await s.db
       .insert(orderEvents)
       .values(tl.map((e) => ({ orderId: o.id, status: e.status, at: new Date(e.at) })))
@@ -240,9 +244,10 @@ export async function settleOrder(s: Services, o: OrderRow, status = statusAt(o,
       const mark = await tx
         .update(orders)
         .set({ statsRecordedAt: s.clock.now() })
-        .where(and(eq(orders.id, o.id), isNull(orders.statsRecordedAt)))
+        .where(and(eq(orders.id, o.id), eq(orders.userId, o.userId), isNull(orders.statsRecordedAt)))
         .returning({ id: orders.id });
       if (mark.length === 0) return;
+      // scope-ok: items of the order claimed above (scoped by its owner)
       const items = await tx.select().from(orderItems).where(eq(orderItems.orderId, o.id));
       for (const i of items)
         await tx
@@ -296,6 +301,7 @@ export async function cancelOrder(s: Services, user: UserRow, orderId: string, r
     .update(orders)
     .set({ cancelledAt: now, cancelReason: cleanReason })
     .where(and(eq(orders.id, o.id), eq(orders.userId, user.id), isNull(orders.cancelledAt)));
+  // scope-ok: event of the order loaded with a user scope above
   await s.db.insert(orderEvents).values({ orderId: o.id, status: "CANCELLED", at: now }).onConflictDoNothing();
   return { order: await orderView(s, (await getOrderRow(s.db, user.id, o.id))!) };
 }
@@ -303,6 +309,7 @@ export async function cancelOrder(s: Services, user: UserRow, orderId: string, r
 /** Background tick: settle recent non-terminal orders (events + preference memory). */
 export async function tickOrders(s: Services) {
   const since = new Date(s.clock.now().getTime() - 6 * 3600_000);
+  // scope-ok: system background job; settles every recent order, returns nothing to any user
   const rows = await s.db
     .select()
     .from(orders)
@@ -312,8 +319,3 @@ export async function tickOrders(s: Services) {
   return rows.length;
 }
 
-export async function orderEventsSince(db: DbOrTx, userId: string, orderId: string) {
-  const o = await getOrderRow(db, userId, orderId);
-  if (!o) return null;
-  return db.select().from(orderEvents).where(inArray(orderEvents.orderId, [orderId])).orderBy(orderEvents.id);
-}
