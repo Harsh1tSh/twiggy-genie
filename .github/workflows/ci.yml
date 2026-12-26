@@ -30,6 +30,21 @@ jobs:
       - name: Unit, integration and trap tests (in-memory Postgres, no LLM, no secrets)
         run: pnpm test
 
+  e2e:
+    name: Browser smoke test (rules brain, no secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @twiggy/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @twiggy/web test:e2e
+
   secrets:
     name: Secret scan (full history)
     runs-on: ubuntu-latest

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --color-ink: #12301f;
+  --color-moss: #47604f;
+  --color-leaf: #2f7d4a;
+  --color-sprout: #8fd694;
+  --color-field: #dfe9d3;
+  --color-paper: #fbfdf7;
+  --color-line: #bccdb0;
+  --color-haldi: #ffb51f;
+  --color-chili: #b3261e;
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { background: var(--color-field); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.55; }
+  :focus-visible { outline: 3px solid var(--color-haldi); outline-offset: 2px; border-radius: 6px; }
+  .on-field :focus-visible, .on-paper :focus-visible { outline-color: var(--color-leaf); }
+  ::selection { background: var(--color-haldi); color: var(--color-ink); }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold transition-transform duration-200 active:scale-[0.97];
+}
+@utility btn-main {
+  @apply btn bg-haldi text-ink hover:bg-[#ffc44d];
+}
+@utility btn-dark {
+  @apply btn bg-ink text-paper hover:bg-[#1c4630];
+}
+@utility btn-line {
+  @apply btn border border-ink/30 hover:border-ink;
+}
+
+@layer components {
+  .field { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-ink; }
+  .label { @apply mb-1 block text-sm font-medium text-moss; }
+
+  /* The cart is a kitchen ticket: torn top and bottom edges. */
+  .ticket {
+    --tooth: 9px;
+    background: var(--color-paper);
+    mask:
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--tooth)) 51% repeat-x,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tooth)) 51% repeat-x;
+    padding-block: calc(var(--tooth) + 14px);
+  }
+  .rise { animation: rise 0.35s var(--ease-out-soft) both; }
+  .stamp { animation: stamp 0.45s var(--ease-out-soft) both; }
+  .caret::after { content: ""; display: inline-block; width: 0.5ch; height: 1em; margin-left: 2px; vertical-align: -0.12em; background: var(--color-leaf); animation: blink 1s steps(2) infinite; }
+  .leaf { transform-box: fill-box; transition: transform 0.7s var(--ease-out-soft), fill 0.4s; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes stamp { from { opacity: 0; transform: translateX(-28px) rotate(-2deg); } }
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

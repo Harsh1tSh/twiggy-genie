@@ -2,7 +2,7 @@ import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  { ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/drizzle/**", "data/**", "tools/**", "**/.pglite/**", "evals/results/**"] },
+  { ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/drizzle/**", "data/**", "tools/**", "**/.pglite/**", "evals/results/**", "**/test-results/**"] },
   ...tseslint.configs.recommended,
   {
     rules: {
