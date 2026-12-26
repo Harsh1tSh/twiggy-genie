@@ -1,4 +1,6 @@
 import { serve } from "@hono/node-server";
+import { buildChain } from "./agent/llm";
+import { agentRoutes } from "./agent/routes";
 import { bootstrap } from "./bootstrap";
 import { tickOrders } from "./commerce/orders";
 import { loadEnv } from "./config";
@@ -10,10 +12,12 @@ loadDotEnv();
 const env = loadEnv();
 const t0 = Date.now();
 const { services, handle } = await bootstrap(env);
-const app = createApp(services);
+const chain = buildChain(env);
+if (!chain.length) logger.warn("no LLM key set: Genie runs on the rules-only brain");
+const app = createApp(services, { mountAgent: agentRoutes({ chain, mcpUrl: env.GENIE_MCP_URL || `http://127.0.0.1:${env.PORT}/mcp` }) });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) =>
-  logger.info({ port: info.port, db: handle.kind, bootMs: Date.now() - t0 }, "twiggy server listening"),
+  logger.info({ port: info.port, db: handle.kind, models: chain.map((m) => m.id), bootMs: Date.now() - t0 }, "twiggy server listening"),
 );
 
 // Background tick: writes order_events and preference memory. Status itself never depends on it.

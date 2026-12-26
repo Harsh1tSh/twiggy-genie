@@ -25,7 +25,13 @@ const EnvSchema = z.object({
   GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
   GROQ_API_KEY: z.string().optional(),
   OPENROUTER_API_KEY: z.string().optional(),
-  GENIE_MODELS: z.string().optional(),
+  /** Ordered fallback chain, "provider:model,provider:model". Providers without a key are skipped. */
+  GENIE_MODELS: z.string().default("google:gemini-3.8-flash,google:gemini-3.5-flash-lite,groq:openai/gpt-oss-120b"),
+  /** "true": when every LLM fails (or no key is set), answer with the rules-only brain. */
+  GENIE_RULES_FALLBACK: z.string().default("true").transform((v) => v !== "false" && v !== "0"),
+  GENIE_MAX_STEPS: z.coerce.number().int().min(2).max(20).default(8),
+  /** Where Genie reaches the MCP server. Empty: this server's own /mcp over loopback HTTP. */
+  GENIE_MCP_URL: z.string().optional().default(""),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

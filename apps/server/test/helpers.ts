@@ -4,7 +4,7 @@ import type { Services } from "../src/commerce/services";
 import { loadEnv } from "../src/config";
 import { createDb, type DbHandle } from "../src/db/client";
 import { seed } from "../src/db/seed";
-import { createApp } from "../src/http/app";
+import { type AppExtras, createApp } from "../src/http/app";
 
 /** Noon IST, a weekday: every 10:00-23:00 restaurant is inside its hours. */
 export const NOON_IST = "2026-12-22T12:00:00+05:30";
@@ -22,7 +22,7 @@ export interface TestCtx {
 
 let rpcId = 1;
 
-export async function makeTestCtx(envOverrides: Record<string, string> = {}): Promise<TestCtx> {
+export async function makeTestCtx(envOverrides: Record<string, string> = {}, extras: AppExtras = {}): Promise<TestCtx> {
   const handle = await createDb({ pgliteDir: "memory://" });
   await handle.migrate();
   await seed(handle.db);
@@ -39,7 +39,7 @@ export async function makeTestCtx(envOverrides: Record<string, string> = {}): Pr
     ...envOverrides,
   });
   const s: Services = { db: handle.db, clock, env, catalog: new Catalog(handle.db, 3600_000) };
-  const app = createApp(s);
+  const app = createApp(s, extras);
 
   const rest: TestCtx["rest"] = async (token, method, path, body) => {
     const res = await app.request(path, {

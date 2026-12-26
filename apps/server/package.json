@@ -16,11 +16,15 @@
     "smoke:mcp": "tsx scripts/smoke-mcp.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "4.0.149",
+    "@ai-sdk/groq": "4.0.102",
+    "@ai-sdk/openai-compatible": "3.0.112",
     "@electric-sql/pglite": "0.6.3",
     "@hono/node-server": "2.1.13",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@node-rs/argon2": "2.2.2",
     "@twiggy/shared": "workspace:*",
+    "ai": "7.1.20",
     "drizzle-orm": "0.45.4",
     "hono": "4.13.27",
     "jose": "6.3.1",
