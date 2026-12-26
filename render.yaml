@@ -24,6 +24,8 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
       - key: SIM_SPEED
         value: "30"
       - key: ENFORCE_OPEN_HOURS

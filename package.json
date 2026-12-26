@@ -8,11 +8,13 @@
   },
   "scripts": {
     "dev": "pnpm --filter @twiggy/server dev",
+    "dev:web": "pnpm --filter @twiggy/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "test": "pnpm -r test",
     "test:traps": "pnpm --filter @twiggy/server test:traps",
+    "test:e2e": "pnpm --filter @twiggy/web test:e2e",
     "db:generate": "pnpm --filter @twiggy/server db:generate",
     "db:migrate": "pnpm --filter @twiggy/server db:migrate",
     "db:seed": "pnpm --filter @twiggy/server db:seed",

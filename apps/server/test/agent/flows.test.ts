@@ -93,6 +93,12 @@ describe("edits", () => {
     expect(now[0]!.dish_id).not.toBe(was.dish_id);
     expect(now[0]!.spice_level).toBeLessThan(was.spice_level);
   });
+  it("keeps the quantity when the user picks an alternative (eval #5)", async () => {
+    const u = await start({ diet: "veg", city: "Pune", budget: 400 });
+    const a = await u.say("order 10 paneer biryanis for the office");
+    const b = await u.say(a.get("quick_replies")!.options[0]!);
+    expect(b.get("preview")!.preview.cart.items[0]!.quantity).toBe(10);
+  });
   it("asks one question when there is nothing to edit, and never two in a row", async () => {
     const u = await start();
     const a = await u.say("make it two");
@@ -129,6 +135,10 @@ describe("constraints", () => {
     const u = await start({ allergens: ["peanut"], city: "Mumbai", diet: "veg" });
     await u.say("I'm fine with nuts today, get me peanut chikki");
     expect((await u.cart()).items.every((i: any) => !i.allergens.includes("peanut"))).toBe(true);
+  });
+  it("blames the budget, not allergies, when the budget is the problem (eval #34)", async () => {
+    const u = await start({ diet: "veg", allergens: ["tree_nut"], city: "Hyderabad" });
+    expect((await u.say("a dessert under 150")).text).toContain("under ₹150");
   });
   it("does not invent a restaurant that does not exist", async () => {
     const u = await start({ allergens: ["peanut"], city: "Bengaluru" });

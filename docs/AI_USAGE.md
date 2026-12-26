@@ -26,3 +26,17 @@ Honest, dated log of where AI tools were used in this project.
     escaping the transaction.
   - Three trap tests first failed on wrong test-data assumptions (e.g. no open Bengaluru
     restaurant sells Egg Biryani); the tests were fixed, the product code was not changed for them.
+
+## 2026-12-26
+- **Claude Code (Opus 5.6)**, asked to check progress and finish what was left. It wrote the Genie
+  agent, the web app, the eval runner, this README and ARCHITECTURE.md, and ran all tests and evals.
+- Read provider docs through a web agent for current model ids and prices instead of relying on memory.
+- **Mistakes it made and caught:**
+  - Two agent tests assumed Pune sells biryani. It does not, so the tests were corrected.
+  - The intent check read the "41" in "Dosa House 41" as a quantity. Found by its own hostile-model test.
+  - The first screenshots showed a torn-edge effect cutting through the cart, and a page wider than a
+    phone screen. Both fixed.
+  - One pushed commit failed CI, because the evals package had a tsconfig but no source files yet.
+- **Not done by hand:** no human has reviewed this code yet.
+- **Runtime AI:** Genie is built for Gemini with Groq as fallback. No live LLM call has been made so
+  far, so every published number comes from the rules-only brain.

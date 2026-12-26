@@ -51,7 +51,9 @@ export async function runRules(t: Turn): Promise<void> {
   const picked = data.offered.filter((d) => tokens.length && tokensMatch(tokens, d.name, "every"));
   const ordinal = /\b(first|1st|pehla)\b/i.test(msg) ? 0 : /\b(second|2nd|doosra)\b/i.test(msg) ? 1 : /\b(third|3rd|teesra)\b/i.test(msg) ? 2 : -1;
   const choice = picked[0] ?? data.offered[ordinal] ?? (isAffirmative(msg) && data.offered.length === 1 && !inCart.length ? data.offered[0] : undefined);
-  const qty = Math.min(RULES.MAX_QTY_PER_DISH, quantitiesIn(msg)[0] ?? 1);
+  // "Order 10 X" → "we have no X, how about Y?" → "Y": still ten. Only a pick inherits a quantity.
+  const earlier = choice ? data.asks.slice(0, -1).reverse().map((m) => quantitiesIn(m)[0]).find((n) => n !== undefined) : undefined;
+  const qty = Math.min(RULES.MAX_QTY_PER_DISH, quantitiesIn(msg)[0] ?? earlier ?? 1);
   if (choice && !isEdit(msg)) return add(t, choice, qty);
 
   // ---- edits to the cart
@@ -111,7 +113,9 @@ export async function runRules(t: Turn): Promise<void> {
 async function offer(t: Turn, lead: string, dishes: KnownDish[]) {
   const seen = new Set<string>();
   const three = dishes.filter((d) => !seen.has(d.restaurant_id) && seen.add(d.restaurant_id)).slice(0, 3);
-  if (!three.length) return t.say(`${lead} Nothing else on our menus can be confirmed safe for you right now.`);
+  const budget = t.session.data.constraints.budget;
+  if (!three.length)
+    return t.say(budget ? `${lead} Nothing safe for you comes in under ${inr(budget)} with the ${inr(RULES.DELIVERY_FEE_INR)} delivery fee. Want to raise the limit?` : `${lead} Nothing else on our menus can be confirmed safe for you right now.`);
   await t.say(`${lead} These are safe for you:\n${three.map((d, i) => `${i + 1}. ${line(d)}`).join("\n")}\nWant one of them?`);
   t.quickReplies(three.map((d) => d.name));
 }

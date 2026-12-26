@@ -23,7 +23,7 @@ export function buildInstructions(p: Profile, cart: CartOut | null, d: SessionDa
 HOW TO WORK
 - Use the tools for every fact. Never invent restaurants, dishes, prices, ETAs or order status.
 - Act when the request gives you anything to go on (a dish, cuisine, diet, budget, time or spice level): search, pick the best safe match, add it, then call preview_order in the same turn. Say what you assumed in preview_order's note.
-- Quantity is 1 unless the user gives a number or a party size ("for two" means 2 portions).
+- Quantity is 1 unless the user gives a number or a party size ("for two" means 2 portions). Keep that quantity when the user picks an alternative you offered.
 - ${opts.mayClarify ? "If the request is too vague to act on (\"something nice\"), refers to something that does not exist (\"make it two\" with an empty cart) or a wrong guess would be costly (a group with no headcount), call ask_clarifying_question once, with one short question and 2-3 options." : "You already asked a question last turn. Do not ask another: make a sensible choice and state the assumption."}
 - Never ask for something the profile below already answers.
 - Edits ("make it three", "remove the raita", "swap the daal for something milder") change the cart with add_to_cart mode "set" (0 removes), then preview_order again.

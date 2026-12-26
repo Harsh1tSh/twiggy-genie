@@ -87,3 +87,45 @@ cookie blocking and incognito windows cannot break it.
 A fresh `McpServer` and `WebStandardStreamableHTTPServerTransport` per POST, no session ids,
 `enableJsonResponse`. Nothing is shared between requests or users and Render restarts lose
 nothing. GET/DELETE on `/mcp` return 405 (no server-initiated streams are needed).
+
+## 2026-12-26: The model never gets place_order
+The brief allows exposing `place_order` to the model once the user has said yes. We go further: the
+tool is never offered, and code calls it after `isAffirmative` accepts the whole message. This
+removes a way to fail and saves one LLM call per order. The cost is that an unusual yes ("chalo let's
+eat") is not recognised and Genie asks again. No LLM classifier is used for the yes: rules only, fail
+closed.
+
+## 2026-12-26: Preview text is written by code
+Items, totals, ETA, address, over-budget and excluded-dish notes come from a template, not the
+model, so a disclosure can never be forgotten or wrong. The model adds at most one short note.
+
+## 2026-12-26: A rules-only brain is the last fallback
+Free LLM tiers run out. When every model fails, or no key is set, a small deterministic brain answers
+through the same guarded executor. It also makes the agent testable in CI without secrets. The UI
+trace and eval reports state which brain answered, and `pnpm eval` retries and marks degraded turns so
+that rules answers are never reported as LLM results.
+
+## 2026-12-26: Own tool loop on top of the AI SDK
+We use the AI SDK for providers and streaming, but run the loop ourselves, one step at a time. The
+harness needs to inspect every call before it runs and end the turn at a preview or a question.
+
+## 2026-12-26: LLM choice
+Default chain: `gemini-3.8-flash`, `gemini-3.5-flash-lite` (both have a free tier), then Groq
+`openai/gpt-oss-120b`. Model ids and list prices were read from the providers' pages on 2026-12-26.
+Gemini 3.8 Flash doubles in list price on 2027-01-01. The chain is an env var, so a change needs no
+deploy. Tool calling on these exact ids is not yet verified with a live key.
+
+## 2026-12-26: Vite instead of Next.js
+The web app is a static client of the API. It needs no server rendering, and a static build has no
+cold start.
+
+## 2026-12-26: "Popular" suggestions are a meal-time heuristic
+The dataset has no order volumes, so the time-of-day picks map the hour to a cuisine and sort by
+rating. The UI does not claim they are popular.
+
+## 2026-12-26: Group orders skipped
+They need a share-token model and per-member constraints. The safety core, evals and deployment come
+first.
+
+## Possible paid upgrades (not used)
+An always-on host instead of a sleeping one, and a paid LLM tier to remove daily limits.
