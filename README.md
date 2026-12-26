@@ -163,5 +163,5 @@ Transcripts are in [`evals/results`](evals/results), and causes and fixes in [EV
 - Opening hours are implemented and tested but not enforced by default (`ENFORCE_OPEN_HOURS=false`), so that tests can run at any hour. `is_open: false` always blocks orders.
 - Allergens outside the dataset's vocabulary, such as sesame, block every dish, because the data cannot vouch for any.
 - Rate limits are kept in memory, which is right for one server instance only.
-- A chat constraint cannot be loosened later in the same cart. That is deliberate, and clearing the cart resets it.
+- A chat constraint cannot be loosened later in the same cart. That is deliberate. It resets after an order, or when you start a new chat with an empty cart.
 - The city list is the dataset's six cities. Pune and Delhi have no biryani restaurants, so three sample intents can only be answered with an alternative.

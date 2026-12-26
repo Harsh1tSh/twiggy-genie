@@ -143,6 +143,8 @@ export function Workspace({ profile, onProfile, onLeave }: { profile: Profile; o
     sessionStorage.removeItem(CHAT_KEY);
     setMsgs([]);
     setReplies([]);
+    // An emptied cart still carries what was said in the old chat ("no peanuts"). A new chat drops it.
+    if (!cart?.items.length) api.clearCart().then((r) => setCart(r.cart), fail);
     api.suggestions().then(setIdeas, () => {});
   }
 

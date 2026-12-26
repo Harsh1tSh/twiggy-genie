@@ -56,6 +56,7 @@ export const api = {
   me: () => json<{ profile: Profile }>("/api/me"),
   saveProfile: (b: Record<string, unknown>) => json<{ profile: Profile }>("/api/me", "PATCH", b),
   cart: () => json<{ cart: CartOut }>("/api/cart"),
+  clearCart: () => json<{ cart: CartOut }>("/api/cart", "DELETE"),
   setQty: (dish_id: string, quantity: number) => json<{ cart: CartOut }>("/api/cart/items", "POST", { dish_id, quantity, mode: "set" }),
   orders: () => json<{ orders: OrderOut[] }>("/api/orders"),
   cancel: (id: string) => json<{ order: OrderOut }>(`/api/orders/${id}/cancel`, "POST", {}),

@@ -161,7 +161,7 @@ ETA is `prep + ceil(km / 25 km/h × 60) + 5` minutes. For a cart, prep is the sl
 | Stateless MCP | Survives restarts, no shared state | A new server object per request, no server push |
 | Status from timestamps | Never stuck, easy to test | Real couriers would need real events |
 | Fail closed on unknown data | No unsafe dish slips through | Some safe dishes are hidden |
-| Constraints only tighten | A chat message cannot weaken an allergy | Changing your mind means clearing the cart or editing the profile |
+| Constraints only tighten | A chat message cannot weaken an allergy | Changing your mind means a new chat with an empty cart, or editing the profile |
 | Code places the order | No model can order by itself | Unusual ways of saying yes need a second try |
 | Preview text written by code | Totals and warnings are always right | Less conversational |
 | Intent check on added dishes | Blocks hijacked or confused models | Sometimes Genie must offer a dish before adding it |
